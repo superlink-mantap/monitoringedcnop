@@ -101,6 +101,18 @@ header h1{font-weight:800;letter-spacing:-.02em}
 button:focus-visible,.row:focus-visible{outline:3px solid #ffb020;outline-offset:2px}
 #hSudahBtn{background:#dcf6e6;color:#0b5c2e;border-color:#dcf6e6}
 #hProdBtn{background:#fff0cf;color:#6b4200;border-color:#fff0cf}
+#laporan{display:none}
+@media print{
+  @page{size:A4;margin:12mm}
+  body{background:#fff!important}
+  body>*{display:none!important}
+  body>#laporan{display:block!important;color:#000;font-size:11px}
+  #laporan h1{font-size:18px;color:#082f66}#laporan h2{font-size:13px;margin:14px 0 6px;break-after:avoid}
+  #laporan table{width:100%;border-collapse:collapse}
+  #laporan th,#laporan td{border:1px solid #bbb;padding:4px 6px;text-align:left}
+  #laporan th{background:#e8edf7;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #laporan tr{break-inside:avoid}
+}
 </style>
 </head>
 <body>
@@ -132,6 +144,8 @@ button:focus-visible,.row:focus-visible{outline:3px solid #ffb020;outline-offset
   </div>
   <details class="panel"><summary><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-users"> <path stroke="none" d="M0 0h24v24H0z" fill="none" /> <path d="M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" /> <path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /> <path d="M16 3.13a4 4 0 0 1 0 7.75" /> <path d="M21 21v-2a4 4 0 0 0 -3 -3.85" /> </svg> Rekap per RM</summary><div id="rekap"></div></details>
   <details class="panel" id="panelRiwayat" hidden><summary>Riwayat</summary>
+    <p>NOP Berulang dihitung mulai tanggal (kosong = semua):</p>
+    <input id="mulai" type="date" class="cari"> <button id="simpanMulai">Simpan tanggal</button>
     <button id="unduhRiwayat" style="margin:8px 0">Unduh Excel riwayat</button><div id="isiRiwayat"></div></details>
   <details class="panel" id="atur" hidden><summary><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-brand-whatsapp"> <path stroke="none" d="M0 0h24v24H0z" fill="none" /> <path d="M3 21l1.65 -3.8a9 9 0 1 1 3.4 2.9l-5.05 .9" /> <path d="M9 10a.5 .5 0 0 0 1 0v-1a.5 .5 0 0 0 -1 0v1a5 5 0 0 0 5 5h1a.5 .5 0 0 0 0 -1h-1a.5 .5 0 0 0 0 1" /> </svg> Atur pesan WhatsApp</summary>
     <p style="color:var(--mute);margin-bottom:6px">Kata otomatis: {salam} {pic} {merchant} {tid} {hari} {unit}</p>
@@ -143,9 +157,11 @@ button:focus-visible,.row:focus-visible{outline:3px solid #ffb020;outline-offset
     <select id="petugas"></select>
     <button id="unduh" style="width:100%;margin-top:8px;background:#fff"></button>
     <button id="unduhClean" style="width:100%;margin-top:8px">Unduh data Cleansing</button>
+    <button id="laporanPdf" style="width:100%;margin-top:8px">Laporan PDF</button>
   </div>
   <div id="list"></div>
 </main>
+<div id="laporan"></div>
 <dialog id="login"><div class="dh"><b>Login admin</b><button id="batal">Tutup</button></div><form id="flogin" style="padding:16px;display:grid;gap:10px"><input id="kode" type="password" class="cari" placeholder="Kode admin" autocomplete="current-password" required><button>Masuk</button></form></dialog>
 <dialog id="dlg"><div class="dh"><b id="dnama"></b><button id="tutup"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-x"> <path stroke="none" d="M0 0h24v24H0z" fill="none" /> <path d="M18 6l-12 12" /> <path d="M6 6l12 12" /> </svg> Tutup</button></div><div id="daksi"></div><dl id="drinci"></dl></dialog>
 <script>/*! xlsx.js (C) 2013-present SheetJS -- http://sheetjs.com */
@@ -174,8 +190,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 <script>
 const $ = id => document.getElementById(id);
 // GANTI dengan URL Web App Apps Script (berakhiran /exec)
-const API = 'https://script.google.com/macros/s/AKfycbxDEbiBnwdGEkfmUBSOnAEaWyEw2-3TSCHZmuLc-n1uMs7l3iPkFE4_01QWNvoI1qMjjQ/exec';
-let kodeAdmin = '', versi = 0, catatan = {cleansing: {}}, ulang = {};
+const API = 'https://script.google.com/macros/s/AKfycbx9G0HdaNm4TGQ5tH1WVthpHwycV3_pfDqjK5Tc4Wf-RYZ16jHIzuC-7ry6TzOrNUzcZw/exec';
+let kodeAdmin = '', versi = 0, catatan = {cleansing: {}}, ulang = {}, mulai = '';
 try { localStorage.removeItem('edcLihat'); } catch (e) {}
 const KAT = ['1-7', '>7'];
 const LABEL = {done: 'DONE', belum: 'BELUM', baru: 'NOP BARU', tunggu: 'MENUNGGU', aktif: 'TIDAK NOP'};
@@ -194,7 +210,7 @@ async function panggil(body) {
 }
 function terima(j) {
   D = j.data || {pagi: {}, sore: {}};
-  versi = j.versi; catatan = j.catatan; ulang = j.ulang || {};
+  versi = j.versi; catatan = j.catatan; ulang = j.ulang || {}; mulai = j.mulai || ''; $('mulai').value = mulai;
   if (document.activeElement !== $('pesan')) $('pesan').value = j.pesan || PESAN;
   isiPetugas(); render();
 }
@@ -243,7 +259,7 @@ async function ubahCatatan(tid, jenis, hapus) {
 }
 const hari = (tgl, last) => last ? Math.round((Date.parse(tgl) - Date.parse(last.slice(0, 10))) / 864e5) : null;
 const orang = r => String(r['User Pemrakarsa'] || '').split('|').pop().trim().toUpperCase() || '(TANPA RM)';
-const berulang = tid => ulang[tid] >= 3 ? ulang[tid] : 0;
+const berulang = tid => ulang[tid] >= 2 ? ulang[tid] : 0;
 
 async function bacaFile(file) {
   const wb = XLSX.read(await file.arrayBuffer(), {type: 'array', raw: true});
@@ -431,7 +447,7 @@ function render() {
       return `<div class="row ${warna}" data-tid="${esc(x.tid)}" tabindex="0">
         <div class="hr"><b>${h === null ? '-' : h}</b><small>hari</small></div>
         <div class="isi"><h3>${esc(x.r['Nama Merchant'])}</h3><p>${esc(x.tid)} · ${esc(x.r['Branch Norek'])}</p><p>${esc(orang(x.r))}</p>
-          <div class="tags">${berulang(x.tid) ? `<span class="b belum">NOP ${berulang(x.tid)} hari tercatat</span>` : ''}${tiket(x.tid) ? `<span class="b cleansing">CLEANSING${tiket(x.tid).ket ? ' · ' + esc(tiket(x.tid).ket) : ''}</span>` : ''}${!tanda(x) || x.status === 'tunggu' || x.status === 'aktif' ? '' : `<span class="b ${x.status}">${LABEL[x.status]}</span>`}${nop}${saldo(x.r) < BATAS ? `<span class="b kuning">Saldo Rp ${(saldo(x.r) / 1e6).toLocaleString('id-ID', {maximumFractionDigits: 1})} jt</span>` : ''}</div></div>
+          <div class="tags">${berulang(x.tid) ? `<span class="b belum">NOP Berulang ${berulang(x.tid)}x</span>` : ''}${tiket(x.tid) ? `<span class="b cleansing">CLEANSING${tiket(x.tid).ket ? ' · ' + esc(tiket(x.tid).ket) : ''}</span>` : ''}${!tanda(x) || x.status === 'tunggu' || x.status === 'aktif' ? '' : `<span class="b ${x.status}">${LABEL[x.status]}</span>`}${nop}${saldo(x.r) < BATAS ? `<span class="b kuning">Saldo Rp ${(saldo(x.r) / 1e6).toLocaleString('id-ID', {maximumFractionDigits: 1})} jt</span>` : ''}</div></div>
         ${tautan(x)}</div>`;
     }).join('') || `<div class="kosong">${ada('pagi') ? 'Tidak ada EDC pada filter ini.' : 'Upload data pagi untuk menampilkan daftar EDC.'}</div>`;
 }
@@ -441,7 +457,7 @@ function rinci(tid) {
   if (!x) return;
   const baris = (a, b) => `<dt>${esc(a)}</dt><dd>${esc(b === '' || b == null ? '-' : b)}</dd>`;
   let h = baris('Status', (tanda(x) ? LABEL[x.status] + ' — ' : '') + x.alasan) + baris('Kategori', x.kat ? 'NOP ' + x.kat + ' hari' : 'Tidak masuk daftar NOP') +
-    baris('Tercatat di daftar NOP', (ulang[tid] || 0) + ' hari');
+    baris('Masuk daftar NOP', (ulang[tid] || 0) + ' kali');
   if (x.s && x.status !== 'baru') h += ['Last Availability', 'Last Utility', 'Last Transactional']
     .map(k => baris(k + ' (sore)', x.s[k])).join('');
   h += Object.entries(x.r).filter(([k]) => !k.startsWith('__')).map(([k, v]) => baris(k, v)).join('');
@@ -485,7 +501,7 @@ $('unduh').onclick = () => {
   [...new Set(data.map(x => orang(x.r)))].sort().forEach(rm => {
     const isi = data.filter(x => orang(x.r) === rm).sort((a, b) => (umur(b) ?? -1) - (umur(a) ?? -1)).map(x => ({
       RM: rm, TID: x.tid, MID: x.r.MID, Merchant: x.r['Nama Merchant'], Unit: x.r['Branch Norek'],
-      Kategori: x.kat ? x.kat + ' hari' : '-', 'Hari tidak aktif': umur(x), Status: LABEL[tanda(x)] || '-', 'Tercatat NOP (hari)': ulang[x.tid] || 0, Cleansing: tiket(x.tid) ? teksTiket(tiket(x.tid)) : '-', 'Ratas Saldo (Rp)': saldo(x.r),
+      Kategori: x.kat ? x.kat + ' hari' : '-', 'Hari tidak aktif': umur(x), Status: LABEL[tanda(x)] || '-', 'NOP (kali)': ulang[x.tid] || 0, Cleansing: tiket(x.tid) ? teksTiket(tiket(x.tid)) : '-', 'Ratas Saldo (Rp)': saldo(x.r),
       PIC: x.r.PIC, Telp: x.r.Telp, Alamat: x.r['Alamat Merchant'], Kecamatan: x.r.Kecamatan,
       'Last Availability': x.r['Last Availability']}));
     const dasar = rm.replace(/[\\\/?*:\[\]]/g, ' ').slice(0, 28);
@@ -553,6 +569,41 @@ function unduhExcel(isi, nama) {
 }
 // Riwayat: rekap per tanggal upload dan kelompok, hanya admin
 let dataRiwayat = [];
+$('simpanMulai').onclick = async () => {
+  try {
+    terima(await panggil({aksi: 'mulai', tgl: $('mulai').value}));
+    alert('Tanggal mulai tersimpan.');
+  } catch (e) { alert(e.message); }
+};
+// Laporan dicetak lewat dialog cetak browser: pilih "Simpan sebagai PDF"
+$('laporanPdf').onclick = () => {
+  const rm = $('petugas').value;
+  const d = susun().filter(x => !rm || orang(x.r) === rm);
+  if (!d.length) return alert('Belum ada data untuk dilaporkan.');
+  const hariIni = new Date().toLocaleDateString('sv');
+  const tabel = (judul, kepala, isi) => `<h2>${judul}</h2>` + (isi.length
+    ? `<table><thead><tr>${kepala.map(k => `<th>${k}</th>`).join('')}</tr></thead><tbody>${isi.map(b => `<tr>${b.map(v => `<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`
+    : '<p>Tidak ada.</p>');
+  const hitung = a => {
+    const lama = a.filter(x => x.kat === '>7');
+    return [a.filter(x => x.kat === '1-7' && x.status !== 'done').length, lama.filter(x => x.status !== 'done').length,
+      lama.filter(x => x.status === 'belum').length, lama.filter(x => x.status === 'done').length, a.filter(x => tiket(x.tid)).length];
+  };
+  const kolom = ['NOP 1–7 hari', 'NOP >7 hari', 'Belum (>7)', 'Done (>7)', 'Cleansing'];
+  const baris = x => [x.tid, x.r['Nama Merchant'], orang(x.r), umur(x) ?? '-'];
+  const urut = a => a.sort((p, q) => (umur(q) ?? -1) - (umur(p) ?? -1));
+  $('laporan').innerHTML = `<h1>Laporan Monitoring EDC NOP</h1><p>Tanggal cetak ${hariIni} · ${esc(rm || 'Semua RM')}</p>` +
+    tabel('Ringkasan', kolom, [hitung(d)]) +
+    tabel('Rekap per RM', ['RM', ...kolom], [...new Set(d.map(x => orang(x.r)))].sort().map(n => [n, ...hitung(d.filter(x => orang(x.r) === n))])) +
+    tabel('Belum selesai, NOP >7 hari', ['TID', 'Merchant', 'RM', 'Hari'], urut(d.filter(x => x.kat === '>7' && x.status === 'belum')).map(baris)) +
+    tabel(`NOP Berulang${mulai ? ' sejak ' + mulai : ''}`, ['TID', 'Merchant', 'RM', 'Kali'],
+      d.filter(x => berulang(x.tid)).sort((a, b) => berulang(b.tid) - berulang(a.tid)).map(x => [x.tid, x.r['Nama Merchant'], orang(x.r), berulang(x.tid)])) +
+    tabel('Tiket cleansing', ['TID', 'Merchant', 'RM', 'Keterangan'], d.filter(x => tiket(x.tid)).map(x => [x.tid, x.r['Nama Merchant'], orang(x.r), teksTiket(tiket(x.tid))]));
+  const judul = document.title;
+  document.title = `Laporan EDC NOP ${hariIni}`; // jadi nama file PDF
+  window.onafterprint = () => { document.title = judul; };
+  window.print();
+};
 $('panelRiwayat').ontoggle = async () => {
   if (!$('panelRiwayat').open || !kodeAdmin) return;
   $('isiRiwayat').textContent = 'Memuat...';
