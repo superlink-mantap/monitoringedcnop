@@ -137,7 +137,7 @@ button:focus-visible,.row:focus-visible{outline:3px solid #ffb020;outline-offset
   <div class="lengket">
     <div class="seg"><button data-tab="1-7">1–7 hari</button><button data-tab="&gt;7">&gt; 7 hari</button><button data-tab="">Semua</button></div>
     <label class="cari"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-search"> <path stroke="none" d="M0 0h24v24H0z" fill="none" /> <path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" /> <path d="M21 21l-6 -6" /> </svg><input id="cari" placeholder="Cari merchant, TID, MID, unit"></label>
-    <div class="chips"><button data-f="">Semua</button><button data-f="nop">Masih NOP</button><button data-f="dekat">Segera NOP</button><button data-f="belum">Belum</button><button data-f="done">Done</button><button data-f="cleansing">Cleansing</button></div>
+    <div class="chips"><button data-f="">Semua</button><button data-f="dekat">Segera NOP</button><button data-f="belum">Belum</button><button data-f="done">Done</button><button data-f="cleansing">Cleansing</button></div>
     <select id="petugas"></select>
     <button id="unduh" style="width:100%;margin-top:8px;background:#fff"></button>
   </div>
@@ -360,7 +360,10 @@ function lihat(t, f) {
   $('list').scrollIntoView({behavior: 'smooth'});
 }
 
+// tombol filter yang tampil mengikuti tab hari
+const cocokTab = f => !(tab === '1-7' && (f === 'belum' || f === 'done')) && !(tab === '>7' && f === 'dekat');
 function render() {
+  if (!cocokTab(filter)) filter = '';
   rows = susun();
   const ket = s => KAT.filter(k => D[s][k]).map(k => k + ' hari ' + D[s][k].jam).join(', ');
   $('info').textContent = ada('pagi')
@@ -381,7 +384,7 @@ function render() {
   $('sBelum').textContent = ada('sore') ? lama.filter(x => x.status === 'belum').length : '-';
   $('bar').style.width = (lama.length ? done / lama.length * 100 : 0) + '%';
   document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
-  document.querySelectorAll('[data-f]').forEach(b => b.classList.toggle('on', b.dataset.f === filter));
+  document.querySelectorAll('[data-f]').forEach(b => { b.hidden = !cocokTab(b.dataset.f); b.classList.toggle('on', b.dataset.f === filter); });
 
   $('rekap').innerHTML = [...new Set(awal.map(x => orang(x.r)))].sort().map(nama => {
     const m = awal.filter(x => orang(x.r) === nama);
