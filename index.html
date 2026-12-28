@@ -299,6 +299,8 @@ function susun() {
   return hasil;
 }
 
+// Done/Belum hanya berlaku untuk kelompok > 7 hari
+const tanda = x => x.kat !== '>7' && (x.status === 'done' || x.status === 'belum') ? '' : x.status;
 const umur = x => hari(x.tgl, x.r['Last Availability']);
 // sisa hari sebelum NOP > 7 hari (hanya kelompok 1-7)
 const sisa = x => x.kat === '1-7' && x.status !== 'done' && umur(x) !== null ? Math.max(8 - umur(x), 1) : null;
@@ -351,19 +353,20 @@ function render() {
   });
   const dekat = x => sisa(x) !== null && sisa(x) <= 3;
   const awal = rows.filter(x => x.status !== 'baru');
-  const done = awal.filter(x => x.status === 'done').length;
+  const lama = awal.filter(x => x.kat === '>7');
+  const done = lama.filter(x => x.status === 'done').length;
   $('sTotal').textContent = awal.length;
   $('sAkan').textContent = rows.filter(dekat).length;
   $('sDone').textContent = done;
-  $('sBelum').textContent = ada('sore') ? awal.filter(x => x.status === 'belum').length : '-';
-  $('bar').style.width = (awal.length ? done / awal.length * 100 : 0) + '%';
+  $('sBelum').textContent = ada('sore') ? lama.filter(x => x.status === 'belum').length : '-';
+  $('bar').style.width = (lama.length ? done / lama.length * 100 : 0) + '%';
   document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
   document.querySelectorAll('[data-f]').forEach(b => b.classList.toggle('on', b.dataset.f === filter));
 
   $('rekap').innerHTML = [...new Set(awal.map(x => orang(x.r)))].sort().map(nama => {
     const m = awal.filter(x => orang(x.r) === nama);
-    const d = m.filter(x => x.status === 'done').length;
-    return `<div class="orang" data-nama="${esc(nama)}"><b>${esc(nama)}</b><small>${ada('sore') ? d + '/' + m.length + ' done' : m.length + ' EDC'}</small></div>`;
+    const l = m.filter(x => x.kat === '>7'), d = l.filter(x => x.status === 'done').length;
+    return `<div class="orang" data-nama="${esc(nama)}"><b>${esc(nama)}</b><small>${ada('sore') && l.length ? d + '/' + l.length + ' done' : m.length + ' EDC'}</small></div>`;
   }).join('');
 
   $('unduh').textContent = `Unduh Excel ${namaTab()}, ${$('petugas').value ? 'RM ini' : 'semua RM'}`;
@@ -383,17 +386,17 @@ function render() {
   const p = $('petugas').value, q = $('cari').value.toLowerCase();
   const urut = {aktif: 0, belum: 0, baru: 0, tunggu: 0, done: 1};
   const tampil = (daftar() || rows).filter(x => (!tab || x.kat === tab) && (!p || orang(x.r) === p) &&
-      (!filter || filter === 'total' || filter === 'prod' || filter === 'sudah' || (filter === 'dekat' ? dekat(x) : filter === 'nop' ? x.status !== 'done' : filter === 'awal' ? x.status !== 'baru' : x.status === filter)) &&
+      (!filter || filter === 'total' || filter === 'prod' || filter === 'sudah' || (filter === 'dekat' ? dekat(x) : filter === 'nop' ? x.status !== 'done' : filter === 'awal' ? x.status !== 'baru' : tanda(x) === filter)) &&
       (!q || [x.r['Nama Merchant'], x.tid, x.r.MID, x.r['Branch Norek']].join(' ').toLowerCase().includes(q)))
-    .sort((a, b) => urut[a.status] - urut[b.status] || (umur(b) ?? -1) - (umur(a) ?? -1) || a.r['Nama Merchant'].localeCompare(b.r['Nama Merchant']));
+    .sort((a, b) => (urut[tanda(a)] ?? 0) - (urut[tanda(b)] ?? 0) || (umur(b) ?? -1) - (umur(a) ?? -1) || a.r['Nama Merchant'].localeCompare(b.r['Nama Merchant']));
   $('list').innerHTML = tampil.map(x => {
       const h = umur(x), s = sisa(x);
-      const warna = x.status === 'done' ? 'g' : x.kat === '>7' || (s !== null && s <= 1) ? 'h' : s !== null && s <= 3 ? 'w' : '';
+      const warna = tanda(x) === 'done' ? 'g' : x.kat === '>7' || (s !== null && s <= 1) ? 'h' : s !== null && s <= 3 ? 'w' : '';
       const nop = s === null ? '' : `<span class="b ${s <= 1 ? 'belum' : s <= 3 ? 'kuning' : 'tunggu'}">${s === 1 ? 'Besok NOP' : s + ' hari lagi NOP'}</span>`;
       return `<div class="row ${warna}" data-tid="${esc(x.tid)}" tabindex="0">
         <div class="hr"><b>${h === null ? '-' : h}</b><small>hari</small></div>
         <div class="isi"><h3>${esc(x.r['Nama Merchant'])}</h3><p>${esc(x.tid)} · ${esc(x.r['Branch Norek'])}</p><p>${esc(orang(x.r))}</p>
-          <div class="tags">${x.status === 'tunggu' || x.status === 'aktif' ? '' : `<span class="b ${x.status}">${LABEL[x.status]}</span>`}${nop}${saldo(x.r) < BATAS ? `<span class="b kuning">Saldo Rp ${(saldo(x.r) / 1e6).toLocaleString('id-ID', {maximumFractionDigits: 1})} jt</span>` : ''}</div></div>
+          <div class="tags">${!tanda(x) || x.status === 'tunggu' || x.status === 'aktif' ? '' : `<span class="b ${x.status}">${LABEL[x.status]}</span>`}${nop}${saldo(x.r) < BATAS ? `<span class="b kuning">Saldo Rp ${(saldo(x.r) / 1e6).toLocaleString('id-ID', {maximumFractionDigits: 1})} jt</span>` : ''}</div></div>
         ${tautan(x)}</div>`;
     }).join('') || `<div class="kosong">${ada('pagi') ? 'Tidak ada EDC pada filter ini.' : 'Upload data pagi untuk menampilkan daftar EDC.'}</div>`;
 }
@@ -402,7 +405,7 @@ function rinci(tid) {
   const x = rows.find(v => v.tid === tid) || semuaEdc().find(v => v.tid === tid);
   if (!x) return;
   const baris = (a, b) => `<dt>${esc(a)}</dt><dd>${esc(b === '' || b == null ? '-' : b)}</dd>`;
-  let h = baris('Status', LABEL[x.status] + ' — ' + x.alasan) + baris('Kategori', 'NOP ' + x.kat + ' hari');
+  let h = baris('Status', (tanda(x) ? LABEL[x.status] + ' — ' : '') + x.alasan) + baris('Kategori', 'NOP ' + x.kat + ' hari');
   if (x.s && x.status !== 'baru') h += ['Last Availability', 'Last Utility', 'Last Transactional']
     .map(k => baris(k + ' (sore)', x.s[k])).join('');
   h += Object.entries(x.r).filter(([k]) => !k.startsWith('__')).map(([k, v]) => baris(k, v)).join('');
@@ -442,7 +445,7 @@ $('unduh').onclick = () => {
   [...new Set(data.map(x => orang(x.r)))].sort().forEach(rm => {
     const isi = data.filter(x => orang(x.r) === rm).sort((a, b) => (umur(b) ?? -1) - (umur(a) ?? -1)).map(x => ({
       RM: rm, TID: x.tid, MID: x.r.MID, Merchant: x.r['Nama Merchant'], Unit: x.r['Branch Norek'],
-      Kategori: x.kat ? x.kat + ' hari' : '-', 'Hari tidak aktif': umur(x), Status: LABEL[x.status], 'Ratas Saldo (Rp)': saldo(x.r),
+      Kategori: x.kat ? x.kat + ' hari' : '-', 'Hari tidak aktif': umur(x), Status: LABEL[tanda(x)] || '-', 'Ratas Saldo (Rp)': saldo(x.r),
       PIC: x.r.PIC, Telp: x.r.Telp, Alamat: x.r['Alamat Merchant'], Kecamatan: x.r.Kecamatan,
       'Last Availability': x.r['Last Availability']}));
     const dasar = rm.replace(/[\\\/?*:\[\]]/g, ' ').slice(0, 28);
