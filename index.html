@@ -84,7 +84,7 @@ header h1{font-weight:800;letter-spacing:-.02em}
 .hero button{flex-direction:column;align-items:flex-start;gap:0;border-radius:18px;padding:12px 14px;background:#ffffff1c;color:#fff;border:1px solid #ffffff2e;text-align:left}
 .hero button:first-child{background:#fff;color:#082f66;border-color:#fff}
 .hero b{font-size:30px;line-height:1.1;font-weight:800;font-variant-numeric:tabular-nums}
-.hero button:first-child b,#hProd{font-size:36px}
+.hero button:first-child{grid-column:1/-1}.hero button:first-child b,#hProd,#hSudah{font-size:36px}
 .hero span{font-size:12px;font-weight:600}
 .hero button.on{outline:3px solid #ffc44d;outline-offset:1px}
 .panel{border-radius:20px;box-shadow:0 6px 20px #0d2b5c12}
@@ -99,12 +99,14 @@ header h1{font-weight:800;letter-spacing:-.02em}
 .row.h{border-left-color:#d93636}.row.w{border-left-color:#e79a14}.row.g{border-left-color:#1c9c55}
 #unduh{background:#0f7a3f!important;color:#fff;padding:11px}
 button:focus-visible,.row:focus-visible{outline:3px solid #ffb020;outline-offset:2px}
+#hSudahBtn{background:#dcf6e6;color:#0b5c2e;border-color:#dcf6e6}
 #hProdBtn{background:#fff0cf;color:#6b4200;border-color:#fff0cf}
 </style>
 </head>
 <body>
 <header><div class="in"><h1><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-device-mobile-message"> <path stroke="none" d="M0 0h24v24H0z" fill="none" /> <path d="M11 3h10v8h-3l-4 2v-2h-3l0 -8" /> <path d="M15 16v4a1 1 0 0 1 -1 1h-8a1 1 0 0 1 -1 -1v-14a1 1 0 0 1 1 -1h2" /> <path d="M10 18v.01" /> </svg> Monitoring EDC NOP</h1><small id="info">Memuat data…</small><br><button id="masuk" style="margin-top:8px;background:#ffffff2e;color:#fff">Login admin</button><div class="hero">
 <button id="hTotalBtn"><span>Total EDC</span><b id="hTotal">-</b></button>
+<button id="hSudahBtn"><span>Produktif (saldo ≥ 15 jt)</span><b id="hSudah">-</b></button>
 <button id="hProdBtn"><span>Belum produktif (saldo &lt; 15 jt)</span><b id="hProd">-</b></button>
 <button data-nop="1-7"><span>NOP 1–7 hari</span><b id="hBaru">0</b></button>
 <button data-nop="&gt;7"><span>NOP &gt; 7 hari</span><b id="hLama">0</b></button>
@@ -172,7 +174,7 @@ const TPL = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
 const $ = id => document.getElementById(id);
 const SNAP = JSON.parse($('snap').textContent);
 // GANTI dengan URL Web App Apps Script (berakhiran /exec)
-const API = 'https://script.google.com/macros/s/AKfycbwInNo5JzHZsS1MhaEocbMfKkIKoVc7mxQ3lm-MQWqSMBb3peLI-Tyjo8ppVjZKLG9Drg/exec';
+const API = 'https://script.google.com/macros/s/AKfycbweopBePW8AqKCDQLQOmAIfNJeePTCZPTujtwIqAKgKrJkPxFBoUAb25cZJoBdmYj8xPg/exec';
 let kodeAdmin = '';
 const KAT = ['1-7', '>7'];
 const LABEL = {done: 'DONE', belum: 'BELUM', baru: 'NOP BARU', tunggu: 'MENUNGGU', aktif: 'TIDAK NOP'};
@@ -265,7 +267,8 @@ async function unggahSemua(file) {
 const BATAS = 15e6;
 const saldo = r => parseFloat(r['Ratas Saldo (Rp Juta)']);
 const belumProduktif = () => semuaEdc().filter(x => saldo(x.r) < BATAS);
-const daftar = () => filter === 'total' ? semuaEdc() : filter === 'prod' ? belumProduktif() : null;
+const produktif = () => semuaEdc().filter(x => saldo(x.r) >= BATAS);
+const daftar = () => filter === 'sudah' ? produktif() : filter === 'total' ? semuaEdc() : filter === 'prod' ? belumProduktif() : null;
 
 function susun() {
   const cari = (sesi, tid) => { for (const k of KAT) if (D[sesi][k] && D[sesi][k].map[tid]) return D[sesi][k].map[tid]; };
@@ -371,6 +374,8 @@ function render() {
   $('hTotalBtn').classList.toggle('on', filter === 'total');
   $('hProd').textContent = D.semua ? belumProduktif().length : '-';
   $('hProdBtn').classList.toggle('on', filter === 'prod');
+  $('hSudah').textContent = D.semua ? produktif().length : '-';
+  $('hSudahBtn').classList.toggle('on', filter === 'sudah');
   $('hBaru').textContent = nop.filter(x => x.kat === '1-7').length;
   $('hLama').textContent = nop.filter(x => x.kat === '>7').length;
   document.querySelectorAll('[data-nop]').forEach(b => b.classList.toggle('on', filter === 'nop' && tab === b.dataset.nop));
@@ -378,7 +383,7 @@ function render() {
   const p = $('petugas').value, q = $('cari').value.toLowerCase();
   const urut = {aktif: 0, belum: 0, baru: 0, tunggu: 0, done: 1};
   const tampil = (daftar() || rows).filter(x => (!tab || x.kat === tab) && (!p || orang(x.r) === p) &&
-      (!filter || filter === 'total' || filter === 'prod' || (filter === 'dekat' ? dekat(x) : filter === 'nop' ? x.status !== 'done' : filter === 'awal' ? x.status !== 'baru' : x.status === filter)) &&
+      (!filter || filter === 'total' || filter === 'prod' || filter === 'sudah' || (filter === 'dekat' ? dekat(x) : filter === 'nop' ? x.status !== 'done' : filter === 'awal' ? x.status !== 'baru' : x.status === filter)) &&
       (!q || [x.r['Nama Merchant'], x.tid, x.r.MID, x.r['Branch Norek']].join(' ').toLowerCase().includes(q)))
     .sort((a, b) => urut[a.status] - urut[b.status] || (umur(b) ?? -1) - (umur(a) ?? -1) || a.r['Nama Merchant'].localeCompare(b.r['Nama Merchant']));
   $('list').innerHTML = tampil.map(x => {
@@ -430,7 +435,7 @@ $('simpanPesan').onclick = async () => {
 // Excel: EDC yang masih NOP, satu sheet per RM
 $('unduh').onclick = () => {
   const pilih = $('petugas').value;
-  const total = filter === 'total' || filter === 'prod';
+  const total = ['total', 'prod', 'sudah'].includes(filter);
   const data = (daftar() || susun()).filter(x => (total || x.status !== 'done') && (!tab || x.kat === tab) && (!pilih || orang(x.r) === pilih));
   if (!data.length) return alert('Tidak ada EDC untuk diunduh.');
   const wb = XLSX.utils.book_new(), dipakai = new Set();
@@ -448,13 +453,14 @@ $('unduh').onclick = () => {
     ws['!cols'] = Object.keys(isi[0]).map(k => ({wch: k === 'Alamat' || k === 'Merchant' ? 36 : 17}));
     XLSX.utils.book_append_sheet(wb, ws, nama);
   });
-  XLSX.writeFile(wb, `${filter === 'prod' ? 'EDC belum produktif' : total ? 'Semua EDC' : 'EDC NOP'} ${namaTab()} ${pilih ? pilih.replace(/[\\\/?*:"<>|]/g, ' ') : 'semua RM'} ${new Date().toLocaleDateString('sv')}.xlsx`);
+  XLSX.writeFile(wb, `${filter === 'prod' ? 'EDC belum produktif' : filter === 'sudah' ? 'EDC produktif' : total ? 'Semua EDC' : 'EDC NOP'} ${namaTab()} ${pilih ? pilih.replace(/[\\\/?*:"<>|]/g, ' ') : 'semua RM'} ${new Date().toLocaleDateString('sv')}.xlsx`);
 };
 document.querySelectorAll('[data-nop]').forEach(b => b.onclick = () => lihat(b.dataset.nop, 'nop'));
 document.querySelectorAll('[data-stat]').forEach(b => b.onclick = () => lihat('', b.dataset.stat));
 $('upSemua').querySelector('input').onchange = e => { unggahSemua(e.target.files[0]).then(() => e.target.value = ''); };
 $('hTotalBtn').onclick = () => lihat('', 'total');
 $('hProdBtn').onclick = () => lihat('', 'prod');
+$('hSudahBtn').onclick = () => lihat('', 'sudah');
 $('masuk').onclick = () => kodeAdmin ? modeAdmin('') : $('login').showModal();
 $('batal').onclick = () => $('login').close();
 $('flogin').onsubmit = async e => {
