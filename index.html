@@ -80,11 +80,11 @@ body{background:#eef2f9}
 header{background:radial-gradient(120% 90% at 100% 0,#2f8ff0 0,transparent 60%),#082f66;padding:20px 16px 62px}
 header h1{font-weight:800;letter-spacing:-.02em}
 #masuk{font-size:12.5px;padding:6px 13px}
-.hero{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px;margin-top:16px}
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
 .hero button{flex-direction:column;align-items:flex-start;gap:0;border-radius:18px;padding:12px 14px;background:#ffffff1c;color:#fff;border:1px solid #ffffff2e;text-align:left}
 .hero button:first-child{background:#fff;color:#082f66;border-color:#fff}
 .hero b{font-size:30px;line-height:1.1;font-weight:800;font-variant-numeric:tabular-nums}
-.hero button:first-child b{font-size:40px}
+.hero button:first-child b,#hProd{font-size:36px}
 .hero span{font-size:12px;font-weight:600}
 .hero button.on{outline:3px solid #ffc44d;outline-offset:1px}
 .panel{border-radius:20px;box-shadow:0 6px 20px #0d2b5c12}
@@ -99,17 +99,20 @@ header h1{font-weight:800;letter-spacing:-.02em}
 .row.h{border-left-color:#d93636}.row.w{border-left-color:#e79a14}.row.g{border-left-color:#1c9c55}
 #unduh{background:#0f7a3f!important;color:#fff;padding:11px}
 button:focus-visible,.row:focus-visible{outline:3px solid #ffb020;outline-offset:2px}
-@media(max-width:420px){.hero{grid-template-columns:1fr 1fr}.hero button:first-child{grid-column:1/-1}}
+#hProdBtn{background:#fff0cf;color:#6b4200;border-color:#fff0cf}
 </style>
 </head>
 <body>
 <header><div class="in"><h1><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-device-mobile-message"> <path stroke="none" d="M0 0h24v24H0z" fill="none" /> <path d="M11 3h10v8h-3l-4 2v-2h-3l0 -8" /> <path d="M15 16v4a1 1 0 0 1 -1 1h-8a1 1 0 0 1 -1 -1v-14a1 1 0 0 1 1 -1h2" /> <path d="M10 18v.01" /> </svg> Monitoring EDC NOP</h1><small id="info">Memuat data…</small><br><button id="masuk" style="margin-top:8px;background:#ffffff2e;color:#fff">Login admin</button><div class="hero">
-<button data-nop=""><span>Total EDC NOP</span><b id="hSemua">0</b></button>
+<button id="hTotalBtn"><span>Total EDC</span><b id="hTotal">-</b></button>
+<button id="hProdBtn"><span>Belum produktif (saldo &lt; 15 jt)</span><b id="hProd">-</b></button>
 <button data-nop="1-7"><span>NOP 1–7 hari</span><b id="hBaru">0</b></button>
 <button data-nop="&gt;7"><span>NOP &gt; 7 hari</span><b id="hLama">0</b></button>
 </div></div></header>
 <main>
   <div class="panel" id="unggah" hidden>
+    <div class="judul">Data semua EDC</div>
+    <label class="up" id="upSemua" style="margin-bottom:12px"><div><b>EDC List Merchants (lengkap)</b><small id="ketSemua">Ketuk untuk pilih file</small></div><input type="file" accept=".xlsx,.xls,.csv"></label>
     <div class="judul"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-sun"> <path stroke="none" d="M0 0h24v24H0z" fill="none" /> <path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" /> <path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7" /> </svg> Data pagi</div>
     <div class="grid"><label class="up" data-slot="pagi|1-7"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-cloud-upload"> <path stroke="none" d="M0 0h24v24H0z" fill="none" /> <path d="M7 18a4.6 4.4 0 0 1 0 -9a5 4.5 0 0 1 11 2h1a3.5 3.5 0 0 1 0 7h-1" /> <path d="M9 15l3 -3l3 3" /> <path d="M12 12l0 9" /> </svg><div><b>NOP 1–7 hari</b><small>Ketuk untuk pilih file</small></div><input type="file" accept=".xlsx,.xls,.csv"></label><label class="up" data-slot="pagi|&gt;7"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-cloud-upload"> <path stroke="none" d="M0 0h24v24H0z" fill="none" /> <path d="M7 18a4.6 4.4 0 0 1 0 -9a5 4.5 0 0 1 11 2h1a3.5 3.5 0 0 1 0 7h-1" /> <path d="M9 15l3 -3l3 3" /> <path d="M12 12l0 9" /> </svg><div><b>NOP &gt; 7 hari</b><small>Ketuk untuk pilih file</small></div><input type="file" accept=".xlsx,.xls,.csv"></label></div>
     <div class="judul"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-sunset-2"> <path stroke="none" d="M0 0h24v24H0z" fill="none" /> <path d="M3 13h1" /> <path d="M20 13h1" /> <path d="M5.6 6.6l.7 .7" /> <path d="M18.4 6.6l-.7 .7" /> <path d="M8 13a4 4 0 1 1 8 0" /> <path d="M3 17h18" /> <path d="M7 20h5" /> <path d="M16 20h1" /> <path d="M12 5v-1" /> </svg> Data sore</div>
@@ -169,10 +172,10 @@ const TPL = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
 const $ = id => document.getElementById(id);
 const SNAP = JSON.parse($('snap').textContent);
 // GANTI dengan URL Web App Apps Script (berakhiran /exec)
-const API = 'TEMPEL_URL_WEB_APP_DI_SINI';
+const API = 'https://script.google.com/macros/s/AKfycbwInNo5JzHZsS1MhaEocbMfKkIKoVc7mxQ3lm-MQWqSMBb3peLI-Tyjo8ppVjZKLG9Drg/exec';
 let kodeAdmin = '';
 const KAT = ['1-7', '>7'];
-const LABEL = {done: 'DONE', belum: 'BELUM', baru: 'NOP BARU', tunggu: 'MENUNGGU'};
+const LABEL = {done: 'DONE', belum: 'BELUM', baru: 'NOP BARU', tunggu: 'MENUNGGU', aktif: 'TIDAK NOP'};
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const PESAN = '{salam} Bapak/Ibu {pic}, kami dari BRI {unit}. EDC di {merchant} (TID {tid}) terpantau {hari} hari tidak aktif. Apakah ada kendala? Mohon bantuannya EDC dinyalakan dan dipakai transaksi. Terima kasih.';
 let tab = '1-7', filter = '';
@@ -242,6 +245,28 @@ async function unggah(sesi, kat, file) {
   } catch (e) { alert(e.message); }
 }
 
+// semua EDC dari file lengkap; yang juga NOP memakai status NOP-nya
+function semuaEdc() {
+  if (!D.semua) return [];
+  const nop = new Map(susun().map(x => [x.tid, x]));
+  return Object.entries(D.semua.map).map(([tid, r]) => nop.get(tid) ||
+    {tid, kat: '', tgl: D.semua.tgl, r, status: 'aktif', alasan: 'Tidak ada di daftar NOP'});
+}
+
+async function unggahSemua(file) {
+  if (!file) return;
+  try {
+    const f = await bacaFile(file);
+    D.semua = {tgl: f.tgl, jam: new Date().toTimeString().slice(0, 5), map: Object.fromEntries(f.rows.map(r => [r.TID, r]))};
+    isiPetugas(); render(); await simpan();
+  } catch (e) { alert(e.message); }
+}
+
+const BATAS = 15e6;
+const saldo = r => parseFloat(r['Ratas Saldo (Rp Juta)']);
+const belumProduktif = () => semuaEdc().filter(x => saldo(x.r) < BATAS);
+const daftar = () => filter === 'total' ? semuaEdc() : filter === 'prod' ? belumProduktif() : null;
+
 function susun() {
   const cari = (sesi, tid) => { for (const k of KAT) if (D[sesi][k] && D[sesi][k].map[tid]) return D[sesi][k].map[tid]; };
   const hasil = [];
@@ -296,7 +321,7 @@ function tautan(x) {
 }
 
 function isiPetugas() {
-  const lama = $('petugas').value, nama = [...new Set(susun().map(x => orang(x.r)))].sort();
+  const lama = $('petugas').value, nama = [...new Set([...susun(), ...semuaEdc()].map(x => orang(x.r)))].sort();
   $('petugas').innerHTML = '<option value="">Semua RM</option>' + nama.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
   $('petugas').value = nama.includes(lama) ? lama : '';
 }
@@ -316,7 +341,7 @@ function render() {
   $('info').textContent = ada('pagi')
     ? `Data ${KAT.map(k => D.pagi[k] && D.pagi[k].tgl).find(Boolean)} · pagi: ${ket('pagi')}` + (ada('sore') ? ` · sore: ${ket('sore')}` : '')
     : 'Belum ada data';
-  document.querySelectorAll('.up').forEach(el => {
+  document.querySelectorAll('.up[data-slot]').forEach(el => {
     const [s, k] = el.dataset.slot.split('|'), d = D[s][k];
     el.classList.toggle('ok', !!d);
     el.querySelector('small').textContent = d ? `${Object.keys(d.map).length} EDC · ${d.jam}` : 'Ketuk untuk pilih file';
@@ -340,15 +365,20 @@ function render() {
 
   $('unduh').textContent = `Unduh Excel ${namaTab()}, ${$('petugas').value ? 'RM ini' : 'semua RM'}`;
   const nop = rows.filter(x => x.status !== 'done');
-  $('hSemua').textContent = nop.length;
+  $('hTotal').textContent = D.semua ? Object.keys(D.semua.map).length : '-';
+  $('ketSemua').textContent = D.semua ? `${Object.keys(D.semua.map).length} EDC · ${D.semua.jam}` : 'Ketuk untuk pilih file';
+  $('upSemua').classList.toggle('ok', !!D.semua);
+  $('hTotalBtn').classList.toggle('on', filter === 'total');
+  $('hProd').textContent = D.semua ? belumProduktif().length : '-';
+  $('hProdBtn').classList.toggle('on', filter === 'prod');
   $('hBaru').textContent = nop.filter(x => x.kat === '1-7').length;
   $('hLama').textContent = nop.filter(x => x.kat === '>7').length;
   document.querySelectorAll('[data-nop]').forEach(b => b.classList.toggle('on', filter === 'nop' && tab === b.dataset.nop));
   document.querySelectorAll('[data-stat]').forEach(b => b.classList.toggle('on', !tab && filter === b.dataset.stat));
   const p = $('petugas').value, q = $('cari').value.toLowerCase();
-  const urut = {belum: 0, baru: 0, tunggu: 0, done: 1};
-  const tampil = rows.filter(x => (!tab || x.kat === tab) && (!p || orang(x.r) === p) &&
-      (!filter || (filter === 'dekat' ? dekat(x) : filter === 'nop' ? x.status !== 'done' : filter === 'awal' ? x.status !== 'baru' : x.status === filter)) &&
+  const urut = {aktif: 0, belum: 0, baru: 0, tunggu: 0, done: 1};
+  const tampil = (daftar() || rows).filter(x => (!tab || x.kat === tab) && (!p || orang(x.r) === p) &&
+      (!filter || filter === 'total' || filter === 'prod' || (filter === 'dekat' ? dekat(x) : filter === 'nop' ? x.status !== 'done' : filter === 'awal' ? x.status !== 'baru' : x.status === filter)) &&
       (!q || [x.r['Nama Merchant'], x.tid, x.r.MID, x.r['Branch Norek']].join(' ').toLowerCase().includes(q)))
     .sort((a, b) => urut[a.status] - urut[b.status] || (umur(b) ?? -1) - (umur(a) ?? -1) || a.r['Nama Merchant'].localeCompare(b.r['Nama Merchant']));
   $('list').innerHTML = tampil.map(x => {
@@ -358,13 +388,13 @@ function render() {
       return `<div class="row ${warna}" data-tid="${esc(x.tid)}" tabindex="0">
         <div class="hr"><b>${h === null ? '-' : h}</b><small>hari</small></div>
         <div class="isi"><h3>${esc(x.r['Nama Merchant'])}</h3><p>${esc(x.tid)} · ${esc(x.r['Branch Norek'])}</p><p>${esc(orang(x.r))}</p>
-          <div class="tags">${x.status === 'tunggu' ? '' : `<span class="b ${x.status}">${LABEL[x.status]}</span>`}${nop}</div></div>
+          <div class="tags">${x.status === 'tunggu' || x.status === 'aktif' ? '' : `<span class="b ${x.status}">${LABEL[x.status]}</span>`}${nop}${saldo(x.r) < BATAS ? `<span class="b kuning">Saldo Rp ${(saldo(x.r) / 1e6).toLocaleString('id-ID', {maximumFractionDigits: 1})} jt</span>` : ''}</div></div>
         ${tautan(x)}</div>`;
     }).join('') || `<div class="kosong">${ada('pagi') ? 'Tidak ada EDC pada filter ini.' : 'Upload data pagi untuk menampilkan daftar EDC.'}</div>`;
 }
 
 function rinci(tid) {
-  const x = rows.find(v => v.tid === tid);
+  const x = rows.find(v => v.tid === tid) || semuaEdc().find(v => v.tid === tid);
   if (!x) return;
   const baris = (a, b) => `<dt>${esc(a)}</dt><dd>${esc(b === '' || b == null ? '-' : b)}</dd>`;
   let h = baris('Status', LABEL[x.status] + ' — ' + x.alasan) + baris('Kategori', 'NOP ' + x.kat + ' hari');
@@ -378,7 +408,7 @@ function rinci(tid) {
   $('dlg').scrollTop = 0;
 }
 
-document.querySelectorAll('.up').forEach(el => {
+document.querySelectorAll('.up[data-slot]').forEach(el => {
   const [s, k] = el.dataset.slot.split('|'), input = el.querySelector('input');
   input.onchange = () => { unggah(s, k, input.files[0]).then(() => input.value = ''); };
   el.ondragover = e => { e.preventDefault(); el.classList.add('drag'); };
@@ -400,13 +430,14 @@ $('simpanPesan').onclick = async () => {
 // Excel: EDC yang masih NOP, satu sheet per RM
 $('unduh').onclick = () => {
   const pilih = $('petugas').value;
-  const data = susun().filter(x => x.status !== 'done' && (!tab || x.kat === tab) && (!pilih || orang(x.r) === pilih));
-  if (!data.length) return alert('Tidak ada EDC NOP untuk diunduh.');
+  const total = filter === 'total' || filter === 'prod';
+  const data = (daftar() || susun()).filter(x => (total || x.status !== 'done') && (!tab || x.kat === tab) && (!pilih || orang(x.r) === pilih));
+  if (!data.length) return alert('Tidak ada EDC untuk diunduh.');
   const wb = XLSX.utils.book_new(), dipakai = new Set();
   [...new Set(data.map(x => orang(x.r)))].sort().forEach(rm => {
     const isi = data.filter(x => orang(x.r) === rm).sort((a, b) => (umur(b) ?? -1) - (umur(a) ?? -1)).map(x => ({
       RM: rm, TID: x.tid, MID: x.r.MID, Merchant: x.r['Nama Merchant'], Unit: x.r['Branch Norek'],
-      Kategori: x.kat + ' hari', 'Hari tidak aktif': umur(x), Status: LABEL[x.status],
+      Kategori: x.kat ? x.kat + ' hari' : '-', 'Hari tidak aktif': umur(x), Status: LABEL[x.status], 'Ratas Saldo (Rp)': saldo(x.r),
       PIC: x.r.PIC, Telp: x.r.Telp, Alamat: x.r['Alamat Merchant'], Kecamatan: x.r.Kecamatan,
       'Last Availability': x.r['Last Availability']}));
     const dasar = rm.replace(/[\\\/?*:\[\]]/g, ' ').slice(0, 28);
@@ -417,10 +448,13 @@ $('unduh').onclick = () => {
     ws['!cols'] = Object.keys(isi[0]).map(k => ({wch: k === 'Alamat' || k === 'Merchant' ? 36 : 17}));
     XLSX.utils.book_append_sheet(wb, ws, nama);
   });
-  XLSX.writeFile(wb, `EDC NOP ${namaTab()} ${pilih ? pilih.replace(/[\\\/?*:"<>|]/g, ' ') : 'semua RM'} ${new Date().toLocaleDateString('sv')}.xlsx`);
+  XLSX.writeFile(wb, `${filter === 'prod' ? 'EDC belum produktif' : total ? 'Semua EDC' : 'EDC NOP'} ${namaTab()} ${pilih ? pilih.replace(/[\\\/?*:"<>|]/g, ' ') : 'semua RM'} ${new Date().toLocaleDateString('sv')}.xlsx`);
 };
 document.querySelectorAll('[data-nop]').forEach(b => b.onclick = () => lihat(b.dataset.nop, 'nop'));
 document.querySelectorAll('[data-stat]').forEach(b => b.onclick = () => lihat('', b.dataset.stat));
+$('upSemua').querySelector('input').onchange = e => { unggahSemua(e.target.files[0]).then(() => e.target.value = ''); };
+$('hTotalBtn').onclick = () => lihat('', 'total');
+$('hProdBtn').onclick = () => lihat('', 'prod');
 $('masuk').onclick = () => kodeAdmin ? modeAdmin('') : $('login').showModal();
 $('batal').onclick = () => $('login').close();
 $('flogin').onsubmit = async e => {
