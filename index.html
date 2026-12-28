@@ -60,7 +60,7 @@ details[open] summary{margin-bottom:10px}
 .isi h3{font-size:14.5px}.isi p{color:var(--mute);font-size:12.5px}
 .tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}
 .b{padding:1px 8px;border-radius:20px;font-size:11px;font-weight:700}
-.done{background:#dcf6e6;color:#0f7a3f}.belum{background:#ffe4e4;color:#b01c1c}.tunggu{background:#eef1f7;color:#52617c}.baru,.kuning{background:#fff0cf;color:#8a5200}
+.cleansing{background:#ede4ff;color:#5b21b6}.done{background:#dcf6e6;color:#0f7a3f}.belum{background:#ffe4e4;color:#b01c1c}.tunggu{background:#eef1f7;color:#52617c}.baru,.kuning{background:#fff0cf;color:#8a5200}
 .bulat{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;text-decoration:none;transition:.18s}
 .bulat:active{transform:scale(.9)}
 .wa{background:#16a34a}.map{background:var(--blue)}.off{background:#cbd3e1}
@@ -137,7 +137,7 @@ button:focus-visible,.row:focus-visible{outline:3px solid #ffb020;outline-offset
   <div class="lengket">
     <div class="seg"><button data-tab="1-7">1–7 hari</button><button data-tab="&gt;7">&gt; 7 hari</button><button data-tab="">Semua</button></div>
     <label class="cari"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-search"> <path stroke="none" d="M0 0h24v24H0z" fill="none" /> <path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" /> <path d="M21 21l-6 -6" /> </svg><input id="cari" placeholder="Cari merchant, TID, MID, unit"></label>
-    <div class="chips"><button data-f="">Semua</button><button data-f="nop">Masih NOP</button><button data-f="dekat">Segera NOP</button><button data-f="belum">Belum</button><button data-f="done">Done</button><button data-f="baru">Baru di sore</button></div>
+    <div class="chips"><button data-f="">Semua</button><button data-f="nop">Masih NOP</button><button data-f="dekat">Segera NOP</button><button data-f="belum">Belum</button><button data-f="done">Done</button><button data-f="cleansing">Cleansing</button></div>
     <select id="petugas"></select>
     <button id="unduh" style="width:100%;margin-top:8px;background:#fff"></button>
   </div>
@@ -204,12 +204,32 @@ async function simpan() {
   try {
     terima(await panggil({aksi: 'simpan', kode: kodeAdmin, data: D}));
     alert('Data tersimpan.');
-  } catch (e) { alert('Gagal menyimpan: ' + e.message); await muat(); }
+    return true;
+  } catch (e) { alert('Gagal menyimpan: ' + e.message); await muat(); return false; }
 }
 function modeAdmin(kode) {
   kodeAdmin = kode;
   $('unggah').hidden = $('atur').hidden = !kode;
   $('masuk').textContent = kode ? 'Keluar admin' : 'Login admin';
+}
+// Tiket cleansing per TID: terpisah dari data pagi/sore, jadi tetap terbaca setelah update
+const tiket = tid => (D.cleansing || {})[tid];
+const teksTiket = c => [c.ket, 'dicatat ' + c.tgl].filter(Boolean).join(' · ');
+async function ubahTiket(tid, hapus) {
+  let ket = '';
+  if (hapus) { if (!confirm('Batalkan status cleansing EDC ini?')) return; }
+  else {
+    ket = prompt('Nomor tiket / keterangan cleansing (boleh kosong):', (tiket(tid) || {}).ket || '');
+    if (ket === null) return;
+  }
+  await muat(); // ambil data terbaru agar catatan lain tidak tertimpa
+  const semua = {...D.cleansing};
+  if (hapus) delete semua[tid];
+  else semua[tid] = {ket: ket.trim(), tgl: (semua[tid] || {}).tgl || new Date().toLocaleDateString('sv')};
+  D.cleansing = semua;
+  render();
+  if (await simpan() && !tiket(tid) !== hapus) alert('Server tidak menyimpan catatan cleansing. Apps Script perlu disesuaikan.');
+  rinci(tid);
 }
 const hari = (tgl, last) => last ? Math.round((Date.parse(tgl) - Date.parse(last.slice(0, 10))) / 864e5) : null;
 const orang = r => String(r['User Pemrakarsa'] || '').split('|').pop().trim().toUpperCase() || '(TANPA RM)';
@@ -386,7 +406,7 @@ function render() {
   const p = $('petugas').value, q = $('cari').value.toLowerCase();
   const urut = {aktif: 0, belum: 0, baru: 0, tunggu: 0, done: 1};
   const tampil = (daftar() || rows).filter(x => (!tab || x.kat === tab) && (!p || orang(x.r) === p) &&
-      (!filter || filter === 'total' || filter === 'prod' || filter === 'sudah' || (filter === 'dekat' ? dekat(x) : filter === 'nop' ? x.status !== 'done' : filter === 'awal' ? x.status !== 'baru' : tanda(x) === filter)) &&
+      (!filter || filter === 'total' || filter === 'prod' || filter === 'sudah' || (filter === 'dekat' ? dekat(x) : filter === 'cleansing' ? !!tiket(x.tid) : filter === 'nop' ? x.status !== 'done' : filter === 'awal' ? x.status !== 'baru' : tanda(x) === filter)) &&
       (!q || [x.r['Nama Merchant'], x.tid, x.r.MID, x.r['Branch Norek']].join(' ').toLowerCase().includes(q)))
     .sort((a, b) => (urut[tanda(a)] ?? 0) - (urut[tanda(b)] ?? 0) || (umur(b) ?? -1) - (umur(a) ?? -1) || a.r['Nama Merchant'].localeCompare(b.r['Nama Merchant']));
   $('list').innerHTML = tampil.map(x => {
@@ -396,7 +416,7 @@ function render() {
       return `<div class="row ${warna}" data-tid="${esc(x.tid)}" tabindex="0">
         <div class="hr"><b>${h === null ? '-' : h}</b><small>hari</small></div>
         <div class="isi"><h3>${esc(x.r['Nama Merchant'])}</h3><p>${esc(x.tid)} · ${esc(x.r['Branch Norek'])}</p><p>${esc(orang(x.r))}</p>
-          <div class="tags">${!tanda(x) || x.status === 'tunggu' || x.status === 'aktif' ? '' : `<span class="b ${x.status}">${LABEL[x.status]}</span>`}${nop}${saldo(x.r) < BATAS ? `<span class="b kuning">Saldo Rp ${(saldo(x.r) / 1e6).toLocaleString('id-ID', {maximumFractionDigits: 1})} jt</span>` : ''}</div></div>
+          <div class="tags">${tiket(x.tid) ? `<span class="b cleansing">CLEANSING${tiket(x.tid).ket ? ' · ' + esc(tiket(x.tid).ket) : ''}</span>` : ''}${!tanda(x) || x.status === 'tunggu' || x.status === 'aktif' ? '' : `<span class="b ${x.status}">${LABEL[x.status]}</span>`}${nop}${saldo(x.r) < BATAS ? `<span class="b kuning">Saldo Rp ${(saldo(x.r) / 1e6).toLocaleString('id-ID', {maximumFractionDigits: 1})} jt</span>` : ''}</div></div>
         ${tautan(x)}</div>`;
     }).join('') || `<div class="kosong">${ada('pagi') ? 'Tidak ada EDC pada filter ini.' : 'Upload data pagi untuk menampilkan daftar EDC.'}</div>`;
 }
@@ -409,6 +429,9 @@ function rinci(tid) {
   if (x.s && x.status !== 'baru') h += ['Last Availability', 'Last Utility', 'Last Transactional']
     .map(k => baris(k + ' (sore)', x.s[k])).join('');
   h += Object.entries(x.r).filter(([k]) => !k.startsWith('__')).map(([k, v]) => baris(k, v)).join('');
+  const c = tiket(tid);
+  if (c) h = baris('Cleansing', teksTiket(c)) + h;
+  if (kodeAdmin) h = `<dt>Tiket cleansing</dt><dd><button data-tiket="${esc(tid)}">${c ? 'Ubah keterangan' : 'Tandai cleansing'}</button>${c ? ` <button data-tiket="${esc(tid)}" data-hapus="1">Batalkan</button>` : ''}</dd>` + h;
   $('dnama').textContent = x.r['Nama Merchant'];
   $('drinci').innerHTML = h;
   $('daksi').innerHTML = tautan(x);
@@ -445,7 +468,7 @@ $('unduh').onclick = () => {
   [...new Set(data.map(x => orang(x.r)))].sort().forEach(rm => {
     const isi = data.filter(x => orang(x.r) === rm).sort((a, b) => (umur(b) ?? -1) - (umur(a) ?? -1)).map(x => ({
       RM: rm, TID: x.tid, MID: x.r.MID, Merchant: x.r['Nama Merchant'], Unit: x.r['Branch Norek'],
-      Kategori: x.kat ? x.kat + ' hari' : '-', 'Hari tidak aktif': umur(x), Status: LABEL[tanda(x)] || '-', 'Ratas Saldo (Rp)': saldo(x.r),
+      Kategori: x.kat ? x.kat + ' hari' : '-', 'Hari tidak aktif': umur(x), Status: LABEL[tanda(x)] || '-', Cleansing: tiket(x.tid) ? teksTiket(tiket(x.tid)) : '-', 'Ratas Saldo (Rp)': saldo(x.r),
       PIC: x.r.PIC, Telp: x.r.Telp, Alamat: x.r['Alamat Merchant'], Kecamatan: x.r.Kecamatan,
       'Last Availability': x.r['Last Availability']}));
     const dasar = rm.replace(/[\\\/?*:\[\]]/g, ' ').slice(0, 28);
@@ -478,10 +501,14 @@ $('rekap').onclick = e => {
   const tr = e.target.closest('[data-nama]');
   if (tr) { $('petugas').value = tr.dataset.nama; tab = ''; render(); $('list').scrollIntoView({behavior: 'smooth'}); }
 };
+$('drinci').onclick = e => {
+  const b = e.target.closest('[data-tiket]');
+  if (b) ubahTiket(b.dataset.tiket, !!b.dataset.hapus);
+};
 $('tutup').onclick = () => $('dlg').close();
 $('hapus').onclick = () => {
   if (!confirm('Hapus semua data pagi dan sore?')) return;
-  D = {pagi: {}, sore: {}}; isiPetugas(); render(); simpan();
+  D = {pagi: {}, sore: {}, cleansing: D.cleansing}; isiPetugas(); render(); simpan();
 };
 $('bagi').onclick = () => {
   if (!ada('pagi')) return alert('Belum ada data.');
