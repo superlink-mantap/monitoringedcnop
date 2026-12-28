@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Monitoring EDC NOP</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
 <style>
 :root{--navy:#082f66;--blue:#1668e3;--ink:#17233d;--mute:#71809a;--soft:#f3f6fc}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
@@ -75,10 +76,38 @@ dialog::backdrop{background:#06183999;backdrop-filter:blur(3px)}
 dl{display:grid;grid-template-columns:minmax(115px,38%) 1fr;padding:8px 16px 20px}
 dt,dd{padding:7px 0;border-bottom:1px solid #edf1f8;overflow-wrap:anywhere}dt{color:var(--mute);padding-right:8px}
 [hidden]{display:none!important}
+body{background:#eef2f9}
+header{background:radial-gradient(120% 90% at 100% 0,#2f8ff0 0,transparent 60%),#082f66;padding:20px 16px 62px}
+header h1{font-weight:800;letter-spacing:-.02em}
+#masuk{font-size:12.5px;padding:6px 13px}
+.hero{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px;margin-top:16px}
+.hero button{flex-direction:column;align-items:flex-start;gap:0;border-radius:18px;padding:12px 14px;background:#ffffff1c;color:#fff;border:1px solid #ffffff2e;text-align:left}
+.hero button:first-child{background:#fff;color:#082f66;border-color:#fff}
+.hero b{font-size:30px;line-height:1.1;font-weight:800;font-variant-numeric:tabular-nums}
+.hero button:first-child b{font-size:40px}
+.hero span{font-size:12px;font-weight:600}
+.hero button.on{outline:3px solid #ffc44d;outline-offset:1px}
+.panel{border-radius:20px;box-shadow:0 6px 20px #0d2b5c12}
+.stats{gap:8px}
+.stats button{flex-direction:column;gap:2px;border-radius:14px;padding:10px 4px;background:#f3f6fc;border:2px solid transparent;font-weight:400}
+.stats button:nth-child(2){background:#fff6e2}.stats button:nth-child(3){background:#e9f9ef}.stats button:nth-child(4){background:#ffeded}
+.stats button.on{border-color:currentColor}
+.stats b{font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}
+.lengket{background:#eef2f9}
+.seg button.on{background:#082f66;color:#fff}
+.row{border:1px solid #e1e8f5;border-left:5px solid #b9c8e4}
+.row.h{border-left-color:#d93636}.row.w{border-left-color:#e79a14}.row.g{border-left-color:#1c9c55}
+#unduh{background:#0f7a3f!important;color:#fff;padding:11px}
+button:focus-visible,.row:focus-visible{outline:3px solid #ffb020;outline-offset:2px}
+@media(max-width:420px){.hero{grid-template-columns:1fr 1fr}.hero button:first-child{grid-column:1/-1}}
 </style>
 </head>
 <body>
-<header><div class="in"><h1><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-device-mobile-message"> <path stroke="none" d="M0 0h24v24H0z" fill="none" /> <path d="M11 3h10v8h-3l-4 2v-2h-3l0 -8" /> <path d="M15 16v4a1 1 0 0 1 -1 1h-8a1 1 0 0 1 -1 -1v-14a1 1 0 0 1 1 -1h2" /> <path d="M10 18v.01" /> </svg> Monitoring EDC NOP</h1><small id="info">Memuat data…</small><br><button id="masuk" style="margin-top:8px;background:#ffffff2e;color:#fff">Login admin</button></div></header>
+<header><div class="in"><h1><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-device-mobile-message"> <path stroke="none" d="M0 0h24v24H0z" fill="none" /> <path d="M11 3h10v8h-3l-4 2v-2h-3l0 -8" /> <path d="M15 16v4a1 1 0 0 1 -1 1h-8a1 1 0 0 1 -1 -1v-14a1 1 0 0 1 1 -1h2" /> <path d="M10 18v.01" /> </svg> Monitoring EDC NOP</h1><small id="info">Memuat data…</small><br><button id="masuk" style="margin-top:8px;background:#ffffff2e;color:#fff">Login admin</button><div class="hero">
+<button data-nop=""><span>Total EDC NOP</span><b id="hSemua">0</b></button>
+<button data-nop="1-7"><span>NOP 1–7 hari</span><b id="hBaru">0</b></button>
+<button data-nop="&gt;7"><span>NOP &gt; 7 hari</span><b id="hLama">0</b></button>
+</div></div></header>
 <main>
   <div class="panel" id="unggah" hidden>
     <div class="judul"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-sun"> <path stroke="none" d="M0 0h24v24H0z" fill="none" /> <path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" /> <path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7" /> </svg> Data pagi</div>
@@ -89,10 +118,10 @@ dt,dd{padding:7px 0;border-bottom:1px solid #edf1f8;overflow-wrap:anywhere}dt{co
   </div>
   <div class="panel">
     <div class="stats">
-      <div><b id="sTotal">0</b><span>Total EDC</span></div>
-      <div><b id="sAkan" style="color:#c2730a">0</b><span>≤3 hari lagi NOP</span></div>
-      <div><b id="sDone" style="color:#14894a">0</b><span>Done</span></div>
-      <div><b id="sBelum" style="color:#cf2a2a">-</b><span>Belum</span></div>
+      <button data-stat="awal"><b id="sTotal">0</b><span>Total data pagi</span></button>
+      <button data-stat="dekat"><b id="sAkan" style="color:#a35f00">0</b><span>≤3 hari lagi NOP</span></button>
+      <button data-stat="done"><b id="sDone" style="color:#0f7a3f">0</b><span>Done</span></button>
+      <button data-stat="belum"><b id="sBelum" style="color:#b01c1c">-</b><span>Belum</span></button>
     </div>
     <div class="progres"><i id="bar"></i></div>
   </div>
@@ -103,7 +132,7 @@ dt,dd{padding:7px 0;border-bottom:1px solid #edf1f8;overflow-wrap:anywhere}dt{co
   <div class="lengket">
     <div class="seg"><button data-tab="1-7">1–7 hari</button><button data-tab="&gt;7">&gt; 7 hari</button><button data-tab="">Semua</button></div>
     <label class="cari"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-search"> <path stroke="none" d="M0 0h24v24H0z" fill="none" /> <path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" /> <path d="M21 21l-6 -6" /> </svg><input id="cari" placeholder="Cari merchant, TID, MID, unit"></label>
-    <div class="chips"><button data-f="">Semua</button><button data-f="dekat">Segera NOP</button><button data-f="belum">Belum</button><button data-f="done">Done</button><button data-f="baru">Baru di sore</button></div>
+    <div class="chips"><button data-f="">Semua</button><button data-f="nop">Masih NOP</button><button data-f="dekat">Segera NOP</button><button data-f="belum">Belum</button><button data-f="done">Done</button><button data-f="baru">Baru di sore</button></div>
     <select id="petugas"></select>
     <button id="unduh" style="width:100%;margin-top:8px;background:#fff"></button>
   </div>
@@ -140,7 +169,7 @@ const TPL = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
 const $ = id => document.getElementById(id);
 const SNAP = JSON.parse($('snap').textContent);
 // GANTI dengan URL Web App Apps Script (berakhiran /exec)
-const API = 'https://script.google.com/macros/s/AKfycbwInNo5JzHZsS1MhaEocbMfKkIKoVc7mxQ3lm-MQWqSMBb3peLI-Tyjo8ppVjZKLG9Drg/exec';
+const API = 'TEMPEL_URL_WEB_APP_DI_SINI';
 let kodeAdmin = '';
 const KAT = ['1-7', '>7'];
 const LABEL = {done: 'DONE', belum: 'BELUM', baru: 'NOP BARU', tunggu: 'MENUNGGU'};
@@ -272,6 +301,15 @@ function isiPetugas() {
   $('petugas').value = nama.includes(lama) ? lama : '';
 }
 
+const namaTab = () => tab === '1-7' ? '1-7 hari' : tab === '>7' ? 'lebih dari 7 hari' : 'semua hari';
+
+// klik dashboard: reset pencarian agar jumlah daftar sama dengan angkanya
+function lihat(t, f) {
+  tab = t; filter = f; $('petugas').value = ''; $('cari').value = ''; render();
+  $('list').style.scrollMarginTop = document.querySelector('.lengket').offsetHeight + 'px';
+  $('list').scrollIntoView({behavior: 'smooth'});
+}
+
 function render() {
   rows = susun();
   const ket = s => KAT.filter(k => D[s][k]).map(k => k + ' hari ' + D[s][k].jam).join(', ');
@@ -300,11 +338,17 @@ function render() {
     return `<div class="orang" data-nama="${esc(nama)}"><b>${esc(nama)}</b><small>${ada('sore') ? d + '/' + m.length + ' done' : m.length + ' EDC'}</small></div>`;
   }).join('');
 
-  $('unduh').textContent = $('petugas').value ? 'Unduh Excel RM ini' : 'Unduh Excel semua RM';
+  $('unduh').textContent = `Unduh Excel ${namaTab()}, ${$('petugas').value ? 'RM ini' : 'semua RM'}`;
+  const nop = rows.filter(x => x.status !== 'done');
+  $('hSemua').textContent = nop.length;
+  $('hBaru').textContent = nop.filter(x => x.kat === '1-7').length;
+  $('hLama').textContent = nop.filter(x => x.kat === '>7').length;
+  document.querySelectorAll('[data-nop]').forEach(b => b.classList.toggle('on', filter === 'nop' && tab === b.dataset.nop));
+  document.querySelectorAll('[data-stat]').forEach(b => b.classList.toggle('on', !tab && filter === b.dataset.stat));
   const p = $('petugas').value, q = $('cari').value.toLowerCase();
   const urut = {belum: 0, baru: 0, tunggu: 0, done: 1};
   const tampil = rows.filter(x => (!tab || x.kat === tab) && (!p || orang(x.r) === p) &&
-      (!filter || (filter === 'dekat' ? dekat(x) : x.status === filter)) &&
+      (!filter || (filter === 'dekat' ? dekat(x) : filter === 'nop' ? x.status !== 'done' : filter === 'awal' ? x.status !== 'baru' : x.status === filter)) &&
       (!q || [x.r['Nama Merchant'], x.tid, x.r.MID, x.r['Branch Norek']].join(' ').toLowerCase().includes(q)))
     .sort((a, b) => urut[a.status] - urut[b.status] || (umur(b) ?? -1) - (umur(a) ?? -1) || a.r['Nama Merchant'].localeCompare(b.r['Nama Merchant']));
   $('list').innerHTML = tampil.map(x => {
@@ -356,7 +400,7 @@ $('simpanPesan').onclick = async () => {
 // Excel: EDC yang masih NOP, satu sheet per RM
 $('unduh').onclick = () => {
   const pilih = $('petugas').value;
-  const data = susun().filter(x => x.status !== 'done' && (!pilih || orang(x.r) === pilih));
+  const data = susun().filter(x => x.status !== 'done' && (!tab || x.kat === tab) && (!pilih || orang(x.r) === pilih));
   if (!data.length) return alert('Tidak ada EDC NOP untuk diunduh.');
   const wb = XLSX.utils.book_new(), dipakai = new Set();
   [...new Set(data.map(x => orang(x.r)))].sort().forEach(rm => {
@@ -373,8 +417,10 @@ $('unduh').onclick = () => {
     ws['!cols'] = Object.keys(isi[0]).map(k => ({wch: k === 'Alamat' || k === 'Merchant' ? 36 : 17}));
     XLSX.utils.book_append_sheet(wb, ws, nama);
   });
-  XLSX.writeFile(wb, `EDC NOP ${pilih ? pilih.replace(/[\\\/?*:"<>|]/g, ' ') : 'semua RM'} ${new Date().toLocaleDateString('sv')}.xlsx`);
+  XLSX.writeFile(wb, `EDC NOP ${namaTab()} ${pilih ? pilih.replace(/[\\\/?*:"<>|]/g, ' ') : 'semua RM'} ${new Date().toLocaleDateString('sv')}.xlsx`);
 };
+document.querySelectorAll('[data-nop]').forEach(b => b.onclick = () => lihat(b.dataset.nop, 'nop'));
+document.querySelectorAll('[data-stat]').forEach(b => b.onclick = () => lihat('', b.dataset.stat));
 $('masuk').onclick = () => kodeAdmin ? modeAdmin('') : $('login').showModal();
 $('batal').onclick = () => $('login').close();
 $('flogin').onsubmit = async e => {
